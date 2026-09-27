@@ -1,9 +1,10 @@
-(footprint "STSPIN32F0"
+(footprint "VFQFPN-48-1EP_7x7mm_P0.5mm_EP2.7x2.7mm"
 	(version 20240108)
 	(generator "pcbnew")
 	(generator_version "8.0")
 	(layer "F.Cu")
-	(descr "Microcontroller with three-phase gate driver and operational amplifiers, surface-mount footprint")
+	(descr "ST 48-contact VFQFPN with exposed pad, 7 x 7 mm body, 0.5 mm pitch, 2.7 x 2.7 mm center land; STSPIN32F0")
+	(tags "VFQFPN STMicroelectronics")
 	(property "Reference" "REF**"
 		(at 0 -5 0)
 		(layer "F.SilkS")
@@ -15,7 +16,7 @@
 			)
 		)
 	)
-	(property "Value" "STSPIN32F0"
+	(property "Value" "VFQFPN-48-1EP_7x7mm_P0.5mm_EP2.7x2.7mm"
 		(at 0 5 0)
 		(layer "F.Fab")
 		(uuid "51c90526-05f1-4018-8a6a-36308e1e078d")
@@ -38,7 +39,7 @@
 			)
 		)
 	)
-	(property "Datasheet" ""
+	(property "Datasheet" "https://www.st.com/resource/en/datasheet/stspin32f0.pdf"
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
@@ -637,7 +638,7 @@
 		(roundrect_rratio 0.05)
 		(uuid "b36dbe09-a242-4ec3-a90a-b263b2e1459e")
 	)
-	(model "${KICAD_DYW_DIR}/3dmodels/STMicroelectronics.3dshapes/STSPIN32F0.step"
+	(model "${KICAD_DYW_DIR}/3dmodels/STMicroelectronics.3dshapes/VFQFPN-48-1EP_7x7mm_P0.5mm_EP2.7x2.7mm.step"
 		(offset
 			(xyz 0 0 0)
 		)

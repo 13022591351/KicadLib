@@ -5450,6 +5450,255 @@
 		)
 		(embedded_fonts no)
 	)
+	(symbol "INA240A1PW"
+		(pin_names
+			(offset 0.127)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "U"
+			(at 3.81 3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "INA240A1PW"
+			(at 3.81 -2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_SO:TSSOP-8_4.4x3mm_P0.65mm"
+			(at 0 -16.51 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/ina240.pdf"
+			(at 3.81 3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "High- and Low-Side, Bidirectional, Zero-Drift, Current-Sense Amplifier With Enhanced PWM Rejection, 20V/V, TSSOP-8"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "current monitor shunt sensor bidirectional high low"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "TSSOP*4.4x3mm*P0.65mm*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "INA240A1PW_0_1"
+			(polyline
+				(pts
+					(xy 5.08 0) (xy -5.08 5.08) (xy -5.08 -5.08) (xy 5.08 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+		)
+		(symbol "INA240A1PW_1_1"
+			(pin passive line
+				(at -2.54 -7.62 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -7.62 90)
+				(length 3.81)
+				(name "GND"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 7.62 270)
+				(length 3.81)
+				(name "V+"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 7.62 270)
+				(length 5.08)
+				(name "REF2"
+					(effects
+						(font
+							(size 0.508 0.508)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 5.08)
+				(name "REF1"
+					(effects
+						(font
+							(size 0.508 0.508)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
 	(symbol "INA333xxDGK"
 		(pin_names
 			(offset 0.127)
@@ -12684,7 +12933,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "IC"
-			(at 0 0 0)
+			(at -5.588 9.652 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12694,7 +12943,7 @@
 			)
 		)
 		(property "Value" "LMR380x5"
-			(at 0 0 0)
+			(at 2.794 9.652 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12738,8 +12987,8 @@
 		)
 		(symbol "LMR380x5_1_1"
 			(rectangle
-				(start -12.7 12.7)
-				(end 12.7 -12.7)
+				(start -6.35 8.89)
+				(end 6.35 -8.89)
 				(stroke
 					(width 0)
 					(type solid)
@@ -12749,7 +12998,7 @@
 				)
 			)
 			(pin passive line
-				(at -15.24 0 0)
+				(at 0 -11.43 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -12767,7 +13016,7 @@
 				)
 			)
 			(pin passive line
-				(at -15.24 0 0)
+				(at 0 -11.43 90)
 				(length 2.54)
 				(hide yes)
 				(name "GND"
@@ -12786,7 +13035,7 @@
 				)
 			)
 			(pin passive line
-				(at -15.24 5.08 0)
+				(at -8.89 2.54 0)
 				(length 2.54)
 				(name "EN"
 					(effects
@@ -12804,7 +13053,7 @@
 				)
 			)
 			(pin no_connect line
-				(at 0 -12.7 90)
+				(at 0 8.89 270)
 				(length 2.54)
 				(hide yes)
 				(name "NC"
@@ -12823,7 +13072,7 @@
 				)
 			)
 			(pin passive line
-				(at -15.24 10.16 0)
+				(at -8.89 6.35 0)
 				(length 2.54)
 				(name "VIN"
 					(effects
@@ -12841,7 +13090,7 @@
 				)
 			)
 			(pin passive line
-				(at -15.24 10.16 0)
+				(at -8.89 6.35 0)
 				(length 2.54)
 				(hide yes)
 				(name "VIN"
@@ -12860,9 +13109,9 @@
 				)
 			)
 			(pin passive line
-				(at -15.24 -5.08 0)
+				(at -8.89 -3.81 0)
 				(length 2.54)
-				(name "RT/SYNC"
+				(name "RT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12876,9 +13125,10 @@
 						)
 					)
 				)
+				(alternate "SYNC" passive line)
 			)
 			(pin passive line
-				(at 15.24 -10.16 180)
+				(at 8.89 -3.81 180)
 				(length 2.54)
 				(name "FB"
 					(effects
@@ -12896,7 +13146,7 @@
 				)
 			)
 			(pin passive line
-				(at -15.24 -10.16 0)
+				(at -8.89 -1.27 0)
 				(length 2.54)
 				(name "PG"
 					(effects
@@ -12914,7 +13164,7 @@
 				)
 			)
 			(pin passive line
-				(at 15.24 10.16 180)
+				(at 8.89 -1.27 180)
 				(length 2.54)
 				(name "BOOT"
 					(effects
@@ -12932,7 +13182,7 @@
 				)
 			)
 			(pin passive line
-				(at 15.24 0 180)
+				(at 8.89 6.35 180)
 				(length 2.54)
 				(name "SW"
 					(effects
@@ -12950,7 +13200,7 @@
 				)
 			)
 			(pin passive line
-				(at 15.24 0 180)
+				(at 8.89 6.35 180)
 				(length 2.54)
 				(hide yes)
 				(name "SW"
@@ -12969,7 +13219,7 @@
 				)
 			)
 			(pin passive line
-				(at -15.24 0 0)
+				(at 0 -11.43 90)
 				(length 2.54)
 				(hide yes)
 				(name "GND"
@@ -14387,7 +14637,7 @@
 				(alternate "WAKE" input line)
 			)
 			(pin output line
-				(at -15.24 -20.32 0)
+				(at -15.24 -22.86 0)
 				(length 2.54)
 				(name "FG"
 					(effects
@@ -15312,6 +15562,306 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "RC-SN74LVC2G241DCU"
+		(pin_names
+			(offset 0.762)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "IC"
+			(at 0 -7.62 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "RC-SN74LVC2G241DCU"
+			(at 0 7.366 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
+			(at -20.32 -8.89 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" ""
+			(at 10.16 3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Description" "Dual non-inverting buffer, three-state outputs, opposite-polarity output enables, VSSOP-8"
+			(at 1.016 8.89 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "RC-SN74LVC2G241DCU_0_1"
+			(polyline
+				(pts
+					(xy -1.27 2.54) (xy -2.54 2.54) (xy -3.81 3.81) (xy -6.35 3.81)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 2.54) (xy 1.27 3.81) (xy 1.27 1.27) (xy -1.27 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0) (xy -2.54 0) (xy -3.81 -1.27) (xy -6.35 -1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 2.54) (xy 2.54 2.54) (xy 3.81 3.81) (xy 6.35 3.81)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 0) (xy -1.27 -1.27) (xy -1.27 1.27) (xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 0) (xy 2.54 0) (xy 3.81 -1.27) (xy 6.35 -1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "RC-SN74LVC2G241DCU_1_0"
+			(pin input line
+				(at -8.89 1.27 0)
+				(length 2.54)
+				(name "DE"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 8.89 3.81 180)
+				(length 2.54)
+				(name "1A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 8.89 -1.27 180)
+				(length 2.54)
+				(name "2Y"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 3.81 -8.89 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -8.89 -1.27 0)
+				(length 2.54)
+				(name "2A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -8.89 3.81 0)
+				(length 2.54)
+				(name "1Y"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -8.89 1.27 0)
+				(length 2.54)
+				(hide yes)
+				(name "DE"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -3.81 -8.89 90)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "RC-SN74LVC2G241DCU_1_1"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type background)
 				)
 			)
 		)
@@ -19327,7 +19877,7 @@
 			)
 			(polyline
 				(pts
-					(xy -10.16 -1.27) (xy 0 -1.27) (xy 0 -3.556)
+					(xy -10.16 0) (xy 0 0) (xy 0 -1.016)
 				)
 				(stroke
 					(width 0)
@@ -19339,7 +19889,7 @@
 			)
 			(polyline
 				(pts
-					(xy -10.16 -5.08) (xy -1.27 -5.08)
+					(xy -10.16 -2.54) (xy -1.27 -2.54)
 				)
 				(stroke
 					(width 0)
@@ -19409,7 +19959,7 @@
 			)
 			(polyline
 				(pts
-					(xy 0 -1.27) (xy 0 1.016)
+					(xy 0 0) (xy 0 1.016)
 				)
 				(stroke
 					(width 0)
@@ -19420,7 +19970,7 @@
 				)
 			)
 			(circle
-				(center 0 -3.81)
+				(center 0 -1.27)
 				(radius 0.254)
 				(stroke
 					(width 0)
@@ -19444,7 +19994,7 @@
 			)
 			(polyline
 				(pts
-					(xy 1.27 -5.08) (xy -1.27 -3.302) (xy -1.27 -6.858) (xy 1.27 -5.08)
+					(xy 1.27 -2.54) (xy -1.27 -0.762) (xy -1.27 -4.318) (xy 1.27 -2.54)
 				)
 				(stroke
 					(width 0)
@@ -19456,7 +20006,7 @@
 			)
 			(polyline
 				(pts
-					(xy 1.27 -6.35) (xy 10.16 -6.35)
+					(xy 1.27 -3.81) (xy 10.16 -3.81)
 				)
 				(stroke
 					(width 0)
@@ -19468,7 +20018,7 @@
 			)
 			(polyline
 				(pts
-					(xy 1.27 -6.858) (xy 1.27 -3.302)
+					(xy 1.27 -4.318) (xy 1.27 -0.762)
 				)
 				(stroke
 					(width 0)
@@ -19480,7 +20030,7 @@
 			)
 			(polyline
 				(pts
-					(xy 1.27 -8.89) (xy -1.27 -10.16) (xy -1.27 -7.62) (xy 1.27 -8.89)
+					(xy 1.27 -6.35) (xy -1.27 -7.62) (xy -1.27 -5.08) (xy 1.27 -6.35)
 				)
 				(stroke
 					(width 0)
@@ -19502,7 +20052,7 @@
 				)
 			)
 			(circle
-				(center 1.524 -3.81)
+				(center 1.524 -1.27)
 				(radius 0.254)
 				(stroke
 					(width 0)
@@ -19513,7 +20063,7 @@
 				)
 			)
 			(circle
-				(center 1.524 -8.89)
+				(center 1.524 -6.35)
 				(radius 0.254)
 				(stroke
 					(width 0)
@@ -19537,7 +20087,7 @@
 			)
 			(polyline
 				(pts
-					(xy 1.778 -3.81) (xy 10.16 -3.81)
+					(xy 1.778 -1.27) (xy 10.16 -1.27)
 				)
 				(stroke
 					(width 0)
@@ -19550,7 +20100,7 @@
 		)
 		(symbol "THVD4411_1_0"
 			(pin bidirectional line
-				(at 12.7 21.59 180)
+				(at 12.7 20.32 180)
 				(length 2.54)
 				(name "V+"
 					(effects
@@ -19604,7 +20154,7 @@
 				)
 			)
 			(pin input line
-				(at -12.7 -5.08 0)
+				(at -12.7 -2.54 0)
 				(length 2.54)
 				(name "L2"
 					(effects
@@ -19622,7 +20172,7 @@
 				)
 			)
 			(pin input line
-				(at -12.7 -15.24 0)
+				(at -12.7 -12.7 0)
 				(length 2.54)
 				(name "SLR"
 					(effects
@@ -19640,7 +20190,7 @@
 				)
 			)
 			(pin input line
-				(at -12.7 -1.27 0)
+				(at -12.7 0 0)
 				(length 2.54)
 				(name "DIR"
 					(effects
@@ -19658,7 +20208,7 @@
 				)
 			)
 			(pin input line
-				(at -12.7 -22.86 0)
+				(at -12.7 -20.32 0)
 				(length 2.54)
 				(name "MODE0"
 					(effects
@@ -19676,7 +20226,7 @@
 				)
 			)
 			(pin input line
-				(at -12.7 -25.4 0)
+				(at -12.7 -22.86 0)
 				(length 2.54)
 				(name "MODE1"
 					(effects
@@ -19694,7 +20244,7 @@
 				)
 			)
 			(pin passive line
-				(at 12.7 -17.78 180)
+				(at 12.7 -15.24 180)
 				(length 2.54)
 				(name "VIO"
 					(effects
@@ -19712,7 +20262,7 @@
 				)
 			)
 			(pin input line
-				(at -12.7 -20.32 0)
+				(at -12.7 -17.78 0)
 				(length 2.54)
 				(name "TERM_TX"
 					(effects
@@ -19730,7 +20280,7 @@
 				)
 			)
 			(pin input line
-				(at -12.7 -17.78 0)
+				(at -12.7 -15.24 0)
 				(length 2.54)
 				(name "TERM_RX"
 					(effects
@@ -19748,7 +20298,7 @@
 				)
 			)
 			(pin input line
-				(at -12.7 -12.7 0)
+				(at -12.7 -10.16 0)
 				(length 2.54)
 				(name "~{SHDN}"
 					(effects
@@ -19802,7 +20352,7 @@
 				)
 			)
 			(pin passive line
-				(at 12.7 -25.4 180)
+				(at 12.7 -22.86 180)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -19820,7 +20370,7 @@
 				)
 			)
 			(pin passive line
-				(at 12.7 -25.4 180)
+				(at 12.7 -22.86 180)
 				(length 2.54)
 				(hide yes)
 				(name "GND"
@@ -19839,7 +20389,7 @@
 				)
 			)
 			(pin output line
-				(at 12.7 -6.35 180)
+				(at 12.7 -3.81 180)
 				(length 2.54)
 				(name "R2"
 					(effects
@@ -19857,7 +20407,7 @@
 				)
 			)
 			(pin output line
-				(at 12.7 -3.81 180)
+				(at 12.7 -1.27 180)
 				(length 2.54)
 				(name "R1"
 					(effects
@@ -19894,7 +20444,7 @@
 				)
 			)
 			(pin bidirectional line
-				(at 12.7 13.97 180)
+				(at 12.7 12.7 180)
 				(length 2.54)
 				(name "V-"
 					(effects
@@ -19930,7 +20480,7 @@
 				)
 			)
 			(pin bidirectional line
-				(at -12.7 13.97 0)
+				(at -12.7 12.7 0)
 				(length 2.54)
 				(name "C1-"
 					(effects
@@ -19948,7 +20498,7 @@
 				)
 			)
 			(pin bidirectional line
-				(at -12.7 21.59 0)
+				(at -12.7 20.32 0)
 				(length 2.54)
 				(name "C1+"
 					(effects
@@ -19966,7 +20516,7 @@
 				)
 			)
 			(pin bidirectional line
-				(at -12.7 25.4 0)
+				(at -12.7 22.86 0)
 				(length 2.54)
 				(name "C2+"
 					(effects
@@ -19984,7 +20534,7 @@
 				)
 			)
 			(pin input line
-				(at 12.7 -25.4 180)
+				(at 12.7 -22.86 180)
 				(length 2.54)
 				(hide yes)
 				(name "GND"
@@ -20005,8 +20555,8 @@
 		)
 		(symbol "THVD4411_1_1"
 			(rectangle
-				(start -10.16 27.94)
-				(end 10.16 -27.94)
+				(start -10.16 25.4)
+				(end 10.16 -25.4)
 				(stroke
 					(width 0)
 					(type default)
@@ -20027,7 +20577,7 @@
 				)
 			)
 			(circle
-				(center -5.08 -5.08)
+				(center -5.08 -2.54)
 				(radius 0.254)
 				(stroke
 					(width 0)
@@ -20051,7 +20601,7 @@
 			)
 			(polyline
 				(pts
-					(xy -1.27 -8.89) (xy -5.08 -8.89) (xy -5.08 -5.08)
+					(xy -1.27 -6.35) (xy -5.08 -6.35) (xy -5.08 -2.54)
 				)
 				(stroke
 					(width 0)
@@ -20063,7 +20613,7 @@
 			)
 			(polyline
 				(pts
-					(xy 1.27 6.35) (xy 6.35 6.35) (xy 6.35 -6.35)
+					(xy 1.27 6.35) (xy 6.35 6.35) (xy 6.35 -3.81)
 				)
 				(stroke
 					(width 0)
@@ -20075,7 +20625,7 @@
 			)
 			(polyline
 				(pts
-					(xy 1.778 -8.89) (xy 3.81 -8.89) (xy 3.81 3.81)
+					(xy 1.778 -6.35) (xy 3.81 -6.35) (xy 3.81 3.81)
 				)
 				(stroke
 					(width 0)
@@ -20097,7 +20647,7 @@
 				)
 			)
 			(circle
-				(center 6.35 -6.35)
+				(center 6.35 -3.81)
 				(radius 0.254)
 				(stroke
 					(width 0)
@@ -20136,7 +20686,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_SO:HTSSOP-14-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask3x3.1mm"
+		(property "Footprint" "Package_SO:Texas_HTSSOP-14-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask3.155x3.255mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20964,7 +21514,7 @@
 		)
 		(symbol "TPS82130SIL_0_0"
 			(pin passive line
-				(at -13.97 0 0)
+				(at -8.89 0 0)
 				(length 2.54)
 				(name "EN"
 					(effects
@@ -20982,7 +21532,7 @@
 				)
 			)
 			(pin passive line
-				(at -13.97 7.62 0)
+				(at -8.89 3.81 0)
 				(length 2.54)
 				(name "VIN"
 					(effects
@@ -21000,7 +21550,7 @@
 				)
 			)
 			(pin passive line
-				(at 13.97 -6.35 180)
+				(at 0 -8.89 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -21018,7 +21568,7 @@
 				)
 			)
 			(pin passive line
-				(at 13.97 5.08 180)
+				(at 8.89 3.81 180)
 				(length 2.54)
 				(name "VOUT"
 					(effects
@@ -21036,7 +21586,7 @@
 				)
 			)
 			(pin passive line
-				(at 13.97 -2.54 180)
+				(at 8.89 0 180)
 				(length 2.54)
 				(name "FB"
 					(effects
@@ -21054,7 +21604,7 @@
 				)
 			)
 			(pin passive line
-				(at 13.97 1.27 180)
+				(at 8.89 -3.81 180)
 				(length 2.54)
 				(name "PG"
 					(effects
@@ -21072,7 +21622,7 @@
 				)
 			)
 			(pin passive line
-				(at -13.97 -7.62 0)
+				(at -8.89 -3.81 0)
 				(length 2.54)
 				(name "SS/TR"
 					(effects
@@ -21092,8 +21642,9 @@
 		)
 		(symbol "TPS82130SIL_1_0"
 			(pin passive line
-				(at 13.97 7.62 180)
+				(at 8.89 3.81 180)
 				(length 2.54)
+				(hide yes)
 				(name "VOUT"
 					(effects
 						(font
@@ -21110,9 +21661,10 @@
 				)
 			)
 			(pin passive line
-				(at 13.97 -8.89 180)
+				(at 0 -8.89 90)
 				(length 2.54)
-				(name "EP"
+				(hide yes)
+				(name "GND"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -21130,8 +21682,8 @@
 		)
 		(symbol "TPS82130SIL_1_1"
 			(rectangle
-				(start -11.43 10.16)
-				(end 11.43 -10.16)
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
 				(stroke
 					(width 0)
 					(type default)
@@ -21174,7 +21726,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SO:HVSSOP-10-1EP_3x3mm_P0.5mm_EP1.57x1.88mm"
+		(property "Footprint" "Package_SO:HVSSOP-10-1EP_3x3mm_P0.5mm_EP1.83x1.89mm"
 			(at 26.67 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)

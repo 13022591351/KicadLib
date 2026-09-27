@@ -1,0 +1,249 @@
+(footprint "CCLGA-6-1EP_2.8x2.8mm_EP1x1mm"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "ST LPS28DFW CCLGA-7L, 2.8 x 2.8 mm body. PCB lands: side 0.45 x 1.50 mm, top/bottom 1.00 x 0.45 mm, center 1.00 x 1.00 mm; each dimension is 0.10 mm larger than the package pad per TN0018 Rev 8 section 3.7")
+	(tags "CCLGA STMicroelectronics")
+	(property "Reference" "REF**"
+		(at 0 -3 0)
+		(unlocked yes)
+		(layer "F.SilkS")
+		(uuid "00430b87-4ff3-4e92-8cb6-a6b02bec62c6")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.12)
+			)
+		)
+	)
+	(property "Value" "CCLGA-6-1EP_2.8x2.8mm_EP1x1mm"
+		(at 0 3 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(uuid "a980c70c-4530-4faa-8ae8-ae1ac51b0659")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.12)
+			)
+		)
+	)
+	(property "Datasheet" "https://www.st.com/resource/en/datasheet/lps28dfw.pdf"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "09f6580e-bbea-4945-9a69-fdfd6edbd042")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "f3d40c4e-4c9d-4100-bb3d-fdee0083502f")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -1.5 -1.5)
+		(end 1.5 -1.5)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "3365da51-dbb2-492e-b534-6003d9c4cd08")
+	)
+	(fp_line
+		(start -1.5 -0.3)
+		(end -1.5 -1.5)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "6c3178a6-d7fe-420a-9020-e6815cba03b1")
+	)
+	(fp_line
+		(start -1.5 1.5)
+		(end -1.5 0.3)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "8a7d99ab-b6cc-4b9d-8855-6cb5dfed900b")
+	)
+	(fp_line
+		(start 1.5 -1.5)
+		(end 1.5 1.5)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "d0bafcb9-816b-476d-aeb0-0f09e272e3df")
+	)
+	(fp_line
+		(start 1.5 1.5)
+		(end -1.5 1.5)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "643aedf6-9af1-4630-ad33-2ff0732fbe43")
+	)
+	(fp_poly
+		(pts
+			(xy -1.5 0) (xy -1.69 0.14) (xy -1.69 -0.14)
+		)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill yes)
+		(layer "F.SilkS")
+		(uuid "84297888-ee4e-4da8-9f20-f48b57e7e8e5")
+	)
+	(fp_rect
+		(start -1.75 1.75)
+		(end 1.75 -1.75)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "d8d46e38-8c80-4b98-bcb4-8170fac32c51")
+	)
+	(fp_line
+		(start -1.4 -0.3)
+		(end -1.4 -1.4)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "ed2efed6-883e-430f-b466-cc71c290d907")
+	)
+	(fp_line
+		(start -1.4 0.3)
+		(end -1.4 1.4)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "57ca0d07-2339-445b-8dc6-45b7d7c77802")
+	)
+	(fp_line
+		(start 1.4 -1.4)
+		(end -1.4 -1.4)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "ec1cab72-676f-42ca-aecd-8214a7e5c934")
+	)
+	(fp_line
+		(start 1.4 -1.4)
+		(end 1.4 1.4)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "a7b0fd0f-cf03-41a5-b2fd-9d3bed6ae58f")
+	)
+	(fp_line
+		(start 1.4 1.4)
+		(end -1.4 1.4)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "8edf945e-4201-4192-b233-2718485e2180")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(uuid "b5c5a86c-286d-4460-abed-c7439cb726ea")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "1" smd rect
+		(at -1.125 0)
+		(size 0.45 1.5)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "f1cfc5c3-65e4-41c9-937f-70d5ee34a290")
+	)
+	(pad "2" smd rect
+		(at -0.575 1.125 90)
+		(size 0.45 1)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "e8ce2f91-b948-4c4f-8647-73ad72adc88a")
+	)
+	(pad "3" smd rect
+		(at 0.575 1.125 90)
+		(size 0.45 1)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "4be6c883-3325-4978-93f5-48a65df7d41d")
+	)
+	(pad "4" smd rect
+		(at 1.125 0)
+		(size 0.45 1.5)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "5d3330aa-1d7f-416e-8449-e0f7c47b31c5")
+	)
+	(pad "5" smd rect
+		(at 0.575 -1.125 90)
+		(size 0.45 1)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "0def0c43-27b7-40a6-ad3f-56451126880f")
+	)
+	(pad "6" smd rect
+		(at -0.575 -1.125 90)
+		(size 0.45 1)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "24922b22-2125-46cd-9556-c2b532a37980")
+	)
+	(pad "7" smd rect
+		(at 0 0 90)
+		(size 1 1)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "94e70a8f-1dd4-48c0-8af5-184a2fe95f4b")
+	)
+	(embedded_fonts no)
+	(model "${KICAD_DYW_DIR}/3dmodels/STMicroelectronics.3dshapes/CCLGA-6-1EP_2.8x2.8mm_EP1x1mm.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

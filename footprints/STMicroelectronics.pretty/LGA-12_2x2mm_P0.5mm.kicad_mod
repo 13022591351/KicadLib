@@ -1,9 +1,10 @@
-(footprint "LIS3MDLTR"
+(footprint "LGA-12_2x2mm_P0.5mm"
 	(version 20240108)
 	(generator "pcbnew")
 	(generator_version "8.0")
 	(layer "F.Cu")
-	(descr "Digital magnetic sensor, SPI/I2C interface, surface-mount footprint")
+	(descr "ST 12-pad LGA, 2 x 2 mm body, 0.5 mm pitch; LIS3MDL 3-axis magnetometer")
+	(tags "LGA STMicroelectronics")
 	(property "Reference" "REF**"
 		(at 0 -2 0)
 		(unlocked yes)
@@ -16,7 +17,7 @@
 			)
 		)
 	)
-	(property "Value" "LIS3MDLTR"
+	(property "Value" "LGA-12_2x2mm_P0.5mm"
 		(at 0 2.25 0)
 		(unlocked yes)
 		(layer "F.Fab")
@@ -40,7 +41,7 @@
 			)
 		)
 	)
-	(property "Datasheet" ""
+	(property "Datasheet" "https://www.st.com/resource/en/datasheet/lis3mdl.pdf"
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
@@ -399,7 +400,7 @@
 		(roundrect_rratio 0.25)
 		(uuid "51e073ea-3658-452c-b42d-0dc90f03d563")
 	)
-	(model "${KICAD_DYW_DIR}/3dmodels/STMicroelectronics.3dshapes/LIS3MDLTR.step"
+	(model "${KICAD_DYW_DIR}/3dmodels/STMicroelectronics.3dshapes/LGA-12_2x2mm_P0.5mm.step"
 		(offset
 			(xyz 0 0 0)
 		)

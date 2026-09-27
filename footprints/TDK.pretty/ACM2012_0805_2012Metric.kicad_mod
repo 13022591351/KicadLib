@@ -1,10 +1,10 @@
-(footprint "ACM2012"
+(footprint "ACM2012_0805_2012Metric"
 	(version 20260206)
 	(generator "pcbnew")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(descr "TDK ACM2012 common-mode filter footprint, four terminals, surface-mount")
-	(tags "Filter_LL")
+	(descr "TDK ACM2012 two-line SMD common-mode filter, 2.0x1.2 mm body (2012 metric, 0805 EIA), 4 terminals")
+	(tags "TDK ACM2012 0805 2012Metric common-mode choke filter automotive EMI USB")
 	(property "Reference" "REF**"
 		(at 0 -1.5 0)
 		(layer "F.SilkS")
@@ -16,7 +16,7 @@
 			)
 		)
 	)
-	(property "Value" "ACM2012"
+	(property "Value" "ACM2012_0805_2012Metric"
 		(at 0 1.75 0)
 		(layer "F.Fab")
 		(uuid "42444f16-db5a-46af-ba7b-b89e9619519f")
@@ -27,7 +27,7 @@
 			)
 		)
 	)
-	(property "Datasheet" ""
+	(property "Datasheet" "https://product.tdk.com/info/en/catalog/datasheets/cmf_automotive_signal_acm2012_en.pdf"
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
@@ -39,7 +39,7 @@
 			)
 		)
 	)
-	(property "Description" ""
+	(property "Description" "TDK ACM2012 two-line SMD common-mode filter, 2.0x1.2 mm body (2012 metric, 0805 EIA), 4 terminals"
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
@@ -237,7 +237,7 @@
 		(uuid "19f7718f-b249-4696-9983-be2119b3cad2")
 	)
 	(embedded_fonts no)
-	(model "${KICAD_DYW_DIR}/3dmodels/TDK.3dshapes/ACM2012.step"
+	(model "${KICAD_DYW_DIR}/3dmodels/TDK.3dshapes/ACM2012_0805_2012Metric.step"
 		(offset
 			(xyz 0 0 0)
 		)

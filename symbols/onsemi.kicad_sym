@@ -325,8 +325,8 @@
 		)
 		(symbol "NCS2200A_1_1"
 			(pin passive line
-				(at 5.08 -8.89 90)
-				(length 5.08)
+				(at 5.08 -6.35 90)
+				(length 2.54)
 				(name "G"
 					(effects
 						(font
@@ -362,7 +362,7 @@
 				)
 			)
 			(pin passive line
-				(at -2.54 -2.54 0)
+				(at -2.54 -3.81 0)
 				(length 2.54)
 				(name "-"
 					(effects
@@ -380,7 +380,7 @@
 				)
 			)
 			(pin passive line
-				(at -2.54 2.54 0)
+				(at -2.54 3.81 0)
 				(length 2.54)
 				(name "+"
 					(effects
@@ -398,8 +398,8 @@
 				)
 			)
 			(pin passive line
-				(at 5.08 8.89 270)
-				(length 5.08)
+				(at 5.08 6.35 270)
+				(length 2.54)
 				(name "V"
 					(effects
 						(font
