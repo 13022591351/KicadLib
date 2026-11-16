@@ -8446,7 +8446,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at -15.24 7.62 0)
 				(length 2.54)
 				(name "~{FAULT}"
@@ -9266,7 +9266,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin output line
 				(at -8.89 -10.16 0)
 				(length 2.54)
 				(name "BIAS"
@@ -9863,7 +9863,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 0 -15.24 90)
 				(length 2.54)
 				(name "GND"
@@ -9899,7 +9899,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 8.89 0 180)
 				(length 2.54)
 				(name "COUT"
