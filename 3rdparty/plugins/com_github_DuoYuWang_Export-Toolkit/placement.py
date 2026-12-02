@@ -1,210 +1,192 @@
-"""Component placement rules adapted from Benny Megidish's Fabrication Toolkit.
+"""Pick-and-place coordinate and orientation computation for KiCad 10 footprints.
 
-Apache-2.0; see LICENSE. The placement rules and transformation data originate
-from https://github.com/bennymeg/Fabrication-Toolkit. The data was converted from
-CSV to JSON. KiCad supplies the native position export; this adapter preserves
-the reference plugin's centroids, angles and offsets.
+Computes millimeter coordinates relative to the board's auxiliary (drill/place)
+origin with Y-up Cartesian polarity, bottom-side mirroring ((180 - angle) % 360),
+and optional per-footprint override fields (`Origin`, `Layer Override`,
+`Rotation Offset`, `Position Offset`).
 """
-import json
 import math
-import re
-from pathlib import Path
 from typing import Tuple
+
 import pcbnew
+
 from .errors import ExportError
 
 
-def footprint_has_field(fp, name):
-    return fp.HasField(name) if hasattr(fp, 'HasField') else fp.HasFieldByName(name)
+def footprint_field_text(footprint, name: str, *, expand: bool = True) -> str:
+    """Read a trimmed footprint field string, expanding project text variables by default."""
+    if not footprint.HasField(name):
+        return ''
+    field = footprint.GetField(name)
+    if not field:
+        return ''
+    raw = field.GetShownText(True) if expand else field.GetText()
+    return str(raw).strip()
 
 
-def footprint_get_field(fp, name):
-    field = fp.GetField(name) if hasattr(fp, 'GetField') else fp.GetFieldByName(name)
-    return field.GetText() if field else ''
+def duplicate_footprint(footprint):
+    """Create a standalone Python-owned copy of a KiCad 10 FOOTPRINT (`thisown=True`)."""
+    return pcbnew.FOOTPRINT(footprint)
 
 
-def duplicate_footprint(fp):
-    try:
-        duplicate = fp.Duplicate(False)
-    except TypeError:
-        duplicate = fp.Duplicate()
-    return pcbnew.Cast_to_FOOTPRINT(duplicate) if hasattr(pcbnew, 'Cast_to_FOOTPRINT') else duplicate
+def has_pos_layer(footprint) -> bool:
+    """Return True when the footprint sits on F.Cu/B.Cu or specifies a Layer Override."""
+    if footprint.GetLayer() in (pcbnew.F_Cu, pcbnew.B_Cu):
+        return True
+    return bool(footprint_field_text(footprint, 'Layer Override'))
 
 
-def footprint_to_degrees(fp):
-    fp.SetOrientationDegrees(0)
+def _round_coord(value: float, *, angle: bool = False) -> float:
+    rounded = round(float(value), 4)
+    if rounded == 0.0:
+        rounded = 0.0
+    if angle:
+        rounded %= 360.0
+        if rounded in (0.0, 360.0):
+            rounded = 0.0
+    return rounded
 
 
 class PlacementRules:
-    def __init__(self):
-        self._rules = json.loads(Path(__file__).with_name('transformations.json').read_text())
+    """First-principles pick-and-place transform from KiCad 10 footprint geometry."""
 
-    def _get_footprint_rotation(self, footprint):
-        return footprint.GetOrientation().AsDegrees() if hasattr(footprint.GetOrientation(), 'AsDegrees') else footprint.GetOrientation() / 10.0
+    def calculate(self, footprint, origin) -> dict:
+        """Compute `Mid X`, `Mid Y`, `Rotation`, and `Layer` for one footprint."""
+        side = self._resolve_side(footprint)
+        pos_x, pos_y = self._resolve_position_iu(footprint)
+        mm_x = (pos_x - origin[0]) / 1e6
+        mm_y = -(pos_y - origin[1]) / 1e6
 
-    def _get_footprint_position(self, footprint):
-        """Calculate position based on center of pads / bounding box."""
-        origin_type = self._get_origin_from_footprint(footprint)
+        angle_deg = footprint.GetOrientation().AsDegrees()
+        off_x, off_y = self._parse_position_offset(footprint)
+        rad = math.radians(angle_deg)
+        cos_a = math.cos(rad)
+        sin_a = math.sin(rad)
 
-        footprint_rotation = self._get_footprint_rotation(footprint)
-        footprint_rotated = footprint_rotation % 90 != 0
+        if side == 'bottom':
+            shift_x = off_x * cos_a + off_y * sin_a
+            shift_y = off_x * sin_a - off_y * cos_a
+            out_angle = 180.0 - angle_deg
+        else:
+            shift_x = off_x * cos_a - off_y * sin_a
+            shift_y = off_x * sin_a + off_y * cos_a
+            out_angle = angle_deg
 
-        # if the footprint is not rotated by a multiple of 90 degrees, 
-        # the bounding boxes will be off, so we create a temporary copy that is rotated to 0
-        if footprint_rotated:
-            footprint = duplicate_footprint(footprint)
-            footprint_to_degrees(footprint)
+        out_angle = (out_angle + self._parse_rotation_offset(footprint)) % 360.0
+        return {
+            'Mid X': _round_coord(mm_x + shift_x),
+            'Mid Y': _round_coord(mm_y + shift_y),
+            'Rotation': _round_coord(out_angle, angle=True),
+            'Layer': side,
+        }
 
-        if origin_type == 'Anchor':
-            position = footprint.GetPosition()
-        else: # if type_origin == 'Center' or anything else
-            pads = footprint.Pads()
-            if len(pads) > 0:
-                # get bounding box based on pads only to ignore non-copper layers, e.g. silkscreen
-                bbox = pads[0].GetBoundingBox()         # start with small bounding box
-                for pad in pads:
-                    bbox.Merge(pad.GetBoundingBox())    # expand bounding box
-                position = bbox.GetCenter()
+    def _resolve_position_iu(self, footprint) -> Tuple[float, float]:
+        origin_mode = self._resolve_origin_mode(footprint)
+        anchor = footprint.GetPosition()
+        if origin_mode == 'Anchor':
+            return (float(anchor[0]), float(anchor[1]))
+
+        pads = footprint.Pads()
+        if len(pads) == 0:
+            return (float(anchor[0]), float(anchor[1]))
+
+        angle_deg = footprint.GetOrientation().AsDegrees()
+        if (angle_deg % 90.0) == 0.0:
+            bbox = pads[0].GetBoundingBox()
+            for pad in pads:
+                bbox.Merge(pad.GetBoundingBox())
+            center = bbox.GetCenter()
+            return (float(center[0]), float(center[1]))
+
+        # Non-orthogonal rotations inflate axis-aligned pad bounding boxes;
+        # measure unrotated pad bounds on a Python-owned copy, then rotate back.
+        unrotated = duplicate_footprint(footprint)
+        unrotated.SetOrientationDegrees(0.0)
+        clone_pads = unrotated.Pads()
+        bbox = clone_pads[0].GetBoundingBox()
+        for pad in clone_pads:
+            bbox.Merge(pad.GetBoundingBox())
+        center_zero = bbox.GetCenter()
+        base = unrotated.GetPosition()
+        rel_x = float(center_zero[0] - base[0])
+        rel_y = float(center_zero[1] - base[1])
+
+        rad = math.radians(angle_deg)
+        cos_a = math.cos(rad)
+        sin_a = math.sin(rad)
+        rot_x = rel_x * cos_a + rel_y * sin_a
+        rot_y = -rel_x * sin_a + rel_y * cos_a
+        return (float(anchor[0]) + rot_x, float(anchor[1]) + rot_y)
+
+    def _resolve_origin_mode(self, footprint) -> str:
+        mode = 'Anchor' if (footprint.GetAttributes() & pcbnew.FP_SMD) else 'Center'
+        override = footprint_field_text(footprint, 'Origin')
+        if override:
+            normalized = override.capitalize()
+            if normalized not in ('Anchor', 'Center'):
+                raise ExportError(
+                    f'Origin of {footprint.GetReference()} must be Anchor or Center: {override!r}'
+                )
+            mode = normalized
+        return mode
+
+    def _resolve_side(self, footprint) -> str:
+        layer_id = footprint.GetLayer()
+        if layer_id == pcbnew.F_Cu:
+            side = 'top'
+        elif layer_id == pcbnew.B_Cu:
+            side = 'bottom'
+        else:
+            side = None
+
+        override = footprint_field_text(footprint, 'Layer Override')
+        if override:
+            lowered = override.lower()
+            if lowered in ('top', 't'):
+                side = 'top'
+            elif lowered in ('bottom', 'bot', 'b'):
+                side = 'bottom'
             else:
-                position = footprint.GetPosition()      # if we have no pads we fallback to anchor
+                raise ExportError(
+                    f'Layer override of {footprint.GetReference()} must be top or bottom: {override!r}'
+                )
 
-        if footprint_rotated:
-            # now we determine the offset of the "true" position relative to the "KiCAD" position & apply the footprints rotation
+        if side not in ('top', 'bottom'):
+            raise ExportError(
+                f'Footprint {footprint.GetReference()} is not on F.Cu or B.Cu and has no valid layer override.'
+            )
+        return side
 
-            raw_pos = footprint.GetPosition()
-            relative_position = (position[0] - raw_pos[0], position[1] - raw_pos[1])
-
-            rsin = math.sin(footprint_rotation / 180 * math.pi)
-            rcos = math.cos(footprint_rotation / 180 * math.pi)
-
-            relative_position = ( relative_position[0] * rcos + relative_position[1] * rsin, -relative_position[0] * rsin + relative_position[1] * rcos )
-
-            position = (raw_pos[0] + relative_position[0], raw_pos[1] + relative_position[1])
-
-        return position
-
-    def _find_rule(self, footprint, library=None):
-        """Preserve the reference rule order: footprint match, then library match."""
-        for rule in self._rules:
-            pattern = rule['name']
-            segments = footprint.split(':')
-            target = footprint if ':' in pattern else segments[1] if len(segments) > 1 else segments[0]
-            if re.search(pattern, target):
-                return rule
-        if library:
-            for rule in self._rules:
-                if re.search(rule['name'], library):
-                    return rule
-        return None
-
-    def calculate(self, footprint, origin, auto_translate=True):
-        """Return POS coordinates/rotation/side, applying one matched correction rule."""
-        layer = self._get_layer_override_from_footprint(footprint)
-        position = self._get_footprint_position(footprint)
-        x, y = (position[0] - origin[0]) / 1e6, -(position[1] - origin[1]) / 1e6
-        rotation = self._get_footprint_rotation(footprint)
-        offset = self._get_position_offset_from_footprint(footprint)
-        rule = None
-        if auto_translate:
-            rule = self._find_rule(str(footprint.GetFPID().GetLibItemName()),
-                                   str(footprint.GetFPID().GetLibNickname()))
-            if rule:
-                offset = offset[0] + float(rule['x']), offset[1] + float(rule['y'])
-        sine, cosine = math.sin(math.radians(rotation)), math.cos(math.radians(rotation))
-        if layer == 'bottom':
-            dx, dy = offset[0] * cosine + offset[1] * sine, offset[0] * sine - offset[1] * cosine
-            output_rotation = 180.0 - rotation
-        else:
-            dx, dy = offset[0] * cosine - offset[1] * sine, offset[0] * sine + offset[1] * cosine
-            output_rotation = rotation
-        if rule:
-            output_rotation += float(rule['rotation'])
-        output_rotation = (output_rotation + self._get_rotation_offset_from_footprint(footprint)) % 360.0
-        return {'Mid X': x + dx, 'Mid Y': y + dy, 'Rotation': output_rotation, 'Layer': layer}
-
-    def _get_layer_override_from_footprint(self, footprint) -> str:
-        '''Get the layer override from standard symbol fields.'''
-        keys = ['FT Layer Override']
-        fallback_keys = ['Layer Override', 'LayerOverride']
-
-        layer = {
-            pcbnew.F_Cu: 'top',
-            pcbnew.B_Cu: 'bottom',
-        }.get(footprint.GetLayer())
-
-        for key in keys + fallback_keys:
-            if footprint_has_field(footprint, key):
-                temp_layer = footprint_get_field(footprint, key)
-                if len(temp_layer) > 0:
-                    if (temp_layer[0] == 'b' or temp_layer[0] == 'B'):
-                        layer = "bottom"
-                        break
-                    elif (temp_layer[0] == 't' or temp_layer[0] == 'T'):
-                        layer = "top"
-                        break
-
-        return layer
-
-    def _get_rotation_offset_from_footprint(self, footprint) -> float:
-        '''Get the rotation offset from standard symbol fields.'''
-        keys = ['FT Rotation Offset']
-        fallback_keys = ['Rotation Offset', 'RotOffset']
-
-        offset = ""
-
-        for key in keys + fallback_keys:
-            if footprint_has_field(footprint, key):
-                offset = footprint_get_field(footprint, key)
-                break
-
-        if offset is None or offset == "":
+    def _parse_rotation_offset(self, footprint) -> float:
+        raw = footprint_field_text(footprint, 'Rotation Offset')
+        if not raw:
             return 0.0
-        else:
-            try:
-                return float(offset)
-            except ValueError:
-                raise ExportError("Rotation offset of {} is not a valid number".format(footprint.GetReference()))
+        try:
+            angle = float(raw)
+        except ValueError as exc:
+            raise ExportError(
+                f'Rotation offset of {footprint.GetReference()} is not a valid number'
+            ) from exc
+        if not math.isfinite(angle):
+            raise ExportError(f'Rotation offset of {footprint.GetReference()} is not a finite number')
+        return angle
 
-    def _get_position_offset_from_footprint(self, footprint) -> Tuple[float, float]:
-        '''Get the position offset from standard symbol fields.'''
-        keys = ['FT Position Offset']
-        fallback_keys = ['Position Offset', 'PosOffset']
-
-        offset = ""
-
-        for key in keys + fallback_keys:
-            if footprint_has_field(footprint, key):
-                offset = footprint_get_field(footprint, key)
-                break
-
-        if offset == "":
+    def _parse_position_offset(self, footprint) -> Tuple[float, float]:
+        raw = footprint_field_text(footprint, 'Position Offset')
+        if not raw:
             return (0.0, 0.0)
-        else:
-            try:
-                offset = offset.split(",")
-                return (float(offset[0]), float(offset[1]))
-            except (ValueError, IndexError):
-                raise ExportError("Position offset of {} is not a valid pair of numbers".format(footprint.GetReference()))
-
-    def _get_origin_from_footprint(self, footprint) -> str:
-        '''Get the origin from standard symbol fields.'''
-        keys = ['FT Origin']
-        fallback_keys = ['Origin']
-
-        attributes = footprint.GetAttributes()
-
-        # determine origin type by package type
-        if attributes & pcbnew.FP_SMD:
-            origin_type = 'Anchor'
-        else:
-            origin_type = 'Center'
-
-        for key in keys + fallback_keys:
-            if footprint_has_field(footprint, key):
-                origin_type_override = str(footprint_get_field(footprint, key)).strip().capitalize()
-
-                if origin_type_override in ['Anchor', 'Center']:
-                    origin_type = origin_type_override
-                break
-
-        return origin_type
+        tokens = [part.strip() for part in raw.split(',')]
+        if len(tokens) != 2:
+            raise ExportError(
+                f'Position offset of {footprint.GetReference()} is not a valid pair of numbers'
+            )
+        try:
+            dx = float(tokens[0])
+            dy = float(tokens[1])
+        except ValueError as exc:
+            raise ExportError(
+                f'Position offset of {footprint.GetReference()} is not a valid pair of numbers'
+            ) from exc
+        if not (math.isfinite(dx) and math.isfinite(dy)):
+            raise ExportError(f'Position offset of {footprint.GetReference()} must be finite numbers')
+        return (dx, dy)

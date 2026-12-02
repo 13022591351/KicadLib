@@ -1,8 +1,8 @@
 """Recoverable release replacement; previous releases never live in work/."""
 import os
-import shutil
 
 from .errors import ExportError
+from .fs_utils import safe_rmtree
 
 
 def previous_release(target):
@@ -26,7 +26,7 @@ def recover_publication(target, log=print):
         # Both names exist only after the new directory was committed. Failure
         # to remove the backup must not be reported as loss of the new release.
         try:
-            shutil.rmtree(backup)
+            safe_rmtree(backup)
         except OSError as exc:
             log(f'WARNING: Previous release retained at {backup}: {exc}')
 
@@ -51,6 +51,6 @@ def publish(staged, target, log=print):
         raise
     if backup.exists():
         try:
-            shutil.rmtree(backup)
-        except OSError as exc:
+            safe_rmtree(backup)
+        except (OSError, KeyboardInterrupt) as exc:
             log(f'WARNING: New release published; previous copy retained at {backup}: {exc}')

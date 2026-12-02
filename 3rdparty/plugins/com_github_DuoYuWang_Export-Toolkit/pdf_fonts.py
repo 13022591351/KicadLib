@@ -32,10 +32,25 @@ def _page_signature(document, heartbeat):
     for page in document:
         if heartbeat:
             heartbeat()
-        content = tuple(hashlib.sha256(document.xref_stream(xref)).digest()
-                        for xref in page.get_contents())
-        result.append((tuple(page.mediabox), tuple(page.cropbox), page.rotation, content))
+        streams = []
+        for xref in page.get_contents():
+            raw = document.xref_stream(xref)
+            if raw is None:
+                raise ExportError(f'Missing PDF page content stream (xref {xref}).')
+            streams.append(hashlib.sha256(raw).digest())
+        result.append((tuple(page.mediabox), tuple(page.cropbox), page.rotation, tuple(streams)))
     return result
+
+
+def _raw_stream_size(document, xref, fallback):
+    if hasattr(document, 'xref_stream_raw'):
+        try:
+            raw = document.xref_stream_raw(xref)
+            if raw is not None:
+                return len(raw)
+        except Exception:
+            pass
+    return fallback
 
 
 def deduplicate_pdf_fonts(path, log=print, *, heartbeat=None):
@@ -72,7 +87,10 @@ def deduplicate_pdf_fonts(path, log=print, *, heartbeat=None):
                     kind, reference = document.xref_get_key(descriptor, key)
                     if kind == 'xref':
                         references.append((descriptor, key, int(reference.split()[0]), reference))
-            seen, replacements, visited = {}, {}, set()
+            # Group unique font xrefs by exact content + metadata, preferring the
+            # smallest compressed stream as the canonical target.
+            groups = {}
+            visited = set()
             for _, _, xref, reference in references:
                 if xref in visited:
                     continue
@@ -86,11 +104,26 @@ def deduplicate_pdf_fonts(path, log=print, *, heartbeat=None):
                                  for key in sorted(document.xref_get_keys(xref))
                                  if key not in STREAM_STORAGE_KEYS)
                 signature = (len(payload), hashlib.sha256(payload).digest(), metadata)
-                candidate = seen.get(signature)
-                if candidate and document.xref_stream(candidate[0]) == payload:
-                    replacements[xref] = candidate[1]
-                else:
-                    seen[signature] = (xref, reference)
+                raw_size = _raw_stream_size(document, xref, len(payload))
+                bucket = groups.setdefault(signature, [])
+                matched = False
+                for entry in bucket:
+                    if document.xref_stream(entry['canonical_xref']) == payload:
+                        entry['members'].append((raw_size, xref, reference))
+                        matched = True
+                        break
+                if not matched:
+                    bucket.append({'canonical_xref': xref, 'members': [(raw_size, xref, reference)]})
+            replacements = {}
+            for bucket in groups.values():
+                for entry in bucket:
+                    if len(entry['members']) < 2:
+                        continue
+                    members = sorted(entry['members'], key=lambda item: (item[0], item[1]))
+                    _, best_xref, best_ref = members[0]
+                    for _, xref, _ in members[1:]:
+                        if xref != best_xref:
+                            replacements[xref] = best_ref
             if not replacements:
                 log(f'PDF fonts: {path.name}: no duplicate embedded font streams.')
                 return result
@@ -101,8 +134,8 @@ def deduplicate_pdf_fonts(path, log=print, *, heartbeat=None):
                 if xref in replacements:
                     document.xref_set_key(descriptor, key, replacements[xref])
             fd, name = tempfile.mkstemp(prefix='.' + path.name + '.fonts-', suffix='.pdf', dir=path.parent)
-            os.close(fd)
             temporary = Path(name)
+            os.close(fd)
             if heartbeat:
                 heartbeat()
             # Collect only unreachable objects. Do not use garbage=3/4, clean,

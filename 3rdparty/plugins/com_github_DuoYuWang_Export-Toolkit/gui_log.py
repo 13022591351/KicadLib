@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 
 import wx
 
-CHECK_COUNTS = re.compile(r'^(?:ERC|SYNC|DRC): (\d+) error\(s\), (\d+) warning\(s\)\.')
+CHECK_COUNTS = re.compile(r'^(?:ERC|SYNC|DRC): (\d+) error\(s\), (\d+) warning\(s\)(?:, \d+ excluded)?\.')
 GIT_COUNTS = re.compile(r'^(\s+".*"\s+)(\+\d+)(\s+)(-\d+)(\s*)$')
 STAGE_NAMES = {
     'sch erc': 'ERC', 'pcb drc': 'DRC / schematic parity',
@@ -16,7 +16,7 @@ STAGE_NAMES = {
 
 @dataclass
 class LogSummary:
-    """Counters for this displayed run, separate from the persisted success time."""
+    """Counters for this displayed run, driven by structured events and log fallback."""
     steps: int = 0
     checks: dict = field(default_factory=dict)
     export_warnings: int = 0
@@ -24,6 +24,16 @@ class LogSummary:
     git_seen: bool = False
     added: int = 0
     removed: int = 0
+    _git_from_event: bool = False
+
+    def record_check(self, kind, errors, warnings):
+        self.checks[kind.upper()] = (int(errors), int(warnings))
+
+    def record_git_diff(self, entries):
+        self.git_seen = True
+        self._git_from_event = True
+        self.added = sum(e['added'] for e in entries if e.get('added') is not None)
+        self.removed = sum(e['deleted'] for e in entries if e.get('deleted') is not None)
 
     def observe(self, message, level=None):
         stage = None
@@ -38,12 +48,24 @@ class LogSummary:
             elif text.startswith('WARNING:'):
                 self.export_warnings += 1
             if text.startswith('KiCad: '):
-                self.steps += 1
                 command = text[len('KiCad: '):]
-                stage = STAGE_NAMES.get(command, 'Fabrication plots' if command.startswith('plotting Gerbers')
-                                        else command)
+                # Count actual native steps, not per-page status preambles that
+                # are immediately followed by 'KiCad: pcb export pdf'.
+                if command in STAGE_NAMES or command.startswith('plotting '):
+                    self.steps += 1
+                stage = STAGE_NAMES.get(
+                    command,
+                    'Fabrication plots' if command.startswith('plotting Gerbers') else command,
+                )
+            elif text.startswith('3D-Viewer2:'):
+                self.steps += 1
+                stage = 'STEP model (3D-Viewer2)'
             elif text.startswith('PDF outlines:'):
                 stage = 'PDF text outlines'
+            elif text.startswith('PDF path reuse:'):
+                stage = 'PDF path reuse'
+            elif text.startswith('PDF fonts:'):
+                stage = 'PDF font deduplication'
             elif text.startswith('Fonts:'):
                 stage = 'PCB fonts'
             elif text.startswith('Preparing:'):
@@ -53,11 +75,12 @@ class LogSummary:
                 stage = 'Git changes'
             elif text.startswith('All selected exports completed.'):
                 stage = 'Publishing release'
-            git = GIT_COUNTS.match(line)
-            if git:
-                self.git_seen = True
-                self.added += int(git[2])
-                self.removed += -int(git[4])
+            if not self._git_from_event:
+                git = GIT_COUNTS.match(line)
+                if git:
+                    self.git_seen = True
+                    self.added += int(git[2])
+                    self.removed += -int(git[4])
         return stage
 
     def fields(self):
@@ -83,22 +106,34 @@ def log_role(line):
         return 'error'
     if lower.startswith(('warning:', 'warn:')):
         return 'warning'
-    if text.startswith(('Preparing:', 'KiCad:', 'PDF outlines:', 'Git diff against HEAD', 'All selected exports completed.')):
+    if text.startswith(('Preparing:', 'KiCad:', '3D-Viewer2:', 'PDF outlines:', 'PDF path reuse:',
+                        'PDF fonts:', 'Fonts:', 'Git diff against HEAD',
+                        'All selected exports completed.')):
         return 'section'
-    if lower.startswith(('published:', 'archive verified:', 'plotted to ', 'saved board',
-                         'saved erc report', 'saved drc report')) or text.endswith('PCB has been saved.'):
+    if (lower.startswith(('published:', 'archive verified:', 'plotted to ', 'saved board',
+                          'saved erc report', 'saved drc report', 'refreshed checksums:',
+                          'pcb pdf assembled:', 'pcba pdf assembled:',
+                          'erc, schematic parity and drc have no active errors.'))
+            or text.endswith('PCB has been saved.')):
         return 'success'
     return 'info'
 
 
 def log_styles(foreground, background):
-    light = (background.Red() * 0.2126 + background.Green() * 0.7152
-             + background.Blue() * 0.0722) > 128
+    if background is not None and background.IsOk():
+        # Standard Rec. 709 relative luminance
+        light = (background.Red() * 0.2126 + background.Green() * 0.7152
+                 + background.Blue() * 0.0722) > 128
+    else:
+        light = True
+    info_color = foreground if (foreground is not None and foreground.IsOk()) else (
+        wx.Colour('#111827') if light else wx.Colour('#f3f4f6')
+    )
     colors = ({'section': '#1d4ed8', 'success': '#087f5b', 'warning': '#9a5700', 'error': '#b42318'}
               if light else
               {'section': '#8ab4f8', 'success': '#83d5a6', 'warning': '#f7c66b', 'error': '#ff9b9b'})
     styles = {}
-    for role, color in {'info': foreground, **colors}.items():
+    for role, color in {'info': info_color, **colors}.items():
         style = wx.TextAttr(wx.Colour(color))
         style.SetFontWeight(wx.FONTWEIGHT_BOLD if role in ('section', 'error') else wx.FONTWEIGHT_NORMAL)
         styles[role] = style

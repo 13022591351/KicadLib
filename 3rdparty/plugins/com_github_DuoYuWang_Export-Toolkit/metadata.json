@@ -1,0 +1,27 @@
+{
+  "$schema": "https://go.kicad.org/pcm/schemas/v1",
+  "name": "Export-Toolkit",
+  "description": "Native KiCad 10 fabrication, assembly, sign-off approval, PDF and STEP release exports",
+  "description_full": "Production release export toolkit for KiCad 10 providing a unified PCB Editor toolbar dialog and headless CLI. Generates Gerber/Excellon/IPC-D-356 fabrication archives, grouped BOM and pick-and-place POS BIFF8 (.xls) workbooks with per-footprint placement overrides, sign-off Approval (.7z) archives with A4 print-formatted BOM/POS (.xls) workbooks, 1:1 PCB PDFs with framed PTH/NPTH drill maps and continuous sheet numbering, composite PCBA PDFs, schematic PDFs, optional Ghostscript/PyMuPDF PDF text outlining and font deduplication, native or 3D-Viewer2 STEP AP214 exports, in-editor Board Tools PCB font updates, read-only ERC/DRC/schematic-parity validation, and atomic release publication with SHA-256 checksum manifests.",
+  "identifier": "com.github.DuoYuWang.Export-Toolkit",
+  "type": "plugin",
+  "author": {
+    "name": "DuoYuWang",
+    "contact": {
+      "email": "thirteenking.wang@gmail.com",
+      "web": "https://github.com/DuoYuWang"
+    }
+  },
+  "license": "MIT",
+  "resources": {
+    "homepage": "https://github.com/DuoYuWang/Export-Toolkit"
+  },
+  "versions": [
+    {
+      "version": "0.2.0",
+      "status": "stable",
+      "kicad_version": "10.0",
+      "kicad_version_max": "10.99"
+    }
+  ]
+}

@@ -1,11 +1,15 @@
 """Read KiCad project metadata; never rewrite the user's source files."""
+from datetime import datetime
 import json
 import os
 import re
+import shutil
 import subprocess
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from .errors import ExportError
+from .process import run_process
 
 
 def parse_sexpr(text):
@@ -49,7 +53,7 @@ def parse_sexpr(text):
             i += 1
         else:
             end = i
-            while end < len(text) and not text[end].isspace() and text[end] not in '()':
+            while end < len(text) and not text[end].isspace() and text[end] not in '()"':
                 end += 1
             current.append(text[i:end])
             i = end
@@ -67,11 +71,7 @@ def child(node, key, default=None):
     return values[0] if values else default
 
 
-def read_tree(path):
-    return parse_sexpr(Path(path).read_text(encoding='utf-8-sig'))
-
-
-STRUCTURE = re.compile(r'"(?:\\.|[^"\\])*"|[()]')
+STRUCTURE = re.compile(r'"(?:\\.|[^"\\])*"|"|[()]')
 SECTION_KEY = re.compile(r'\(\s*([^\s()]+)')
 
 
@@ -86,6 +86,8 @@ def top_level_sections(text, heartbeat=None):
         if heartbeat and index % 8192 == 0:
             heartbeat()
         value = token.group()
+        if value == '"':
+            raise ExportError('Unclosed KiCad string')
         if value == '(':
             depth += 1
             if depth == 2:
@@ -110,15 +112,21 @@ def read_sections(path, key, heartbeat=None):
             yield parse_sexpr(section)
 
 
+_UNSAFE_FILENAME_CHARS = frozenset('/\\:*?"<>|\x00\n\r\t')
+
+
 def safe_component(value, label):
     value = value.strip()
-    if not value or value in ('.', '..') or any(c in value for c in '/\x00\n\r'):
-        raise ExportError(f'{label} must be non-empty and contain no path separators or newlines.')
+    if (not value or value in ('.', '..')
+            or any(c in _UNSAFE_FILENAME_CHARS or ord(c) < 32 or ord(c) == 127 for c in value)):
+        raise ExportError(
+            f'{label} must be non-empty and contain no path separators, '
+            'control characters, or reserved filename characters.'
+        )
     return value
 
 
 def git_commit(directory, heartbeat=None):
-    from .native import run_process
     try:
         result = run_process(['git', '-C', str(directory), 'rev-parse', 'HEAD'],
                              text=True, timeout=10, heartbeat=heartbeat)
@@ -129,18 +137,95 @@ def git_commit(directory, heartbeat=None):
 
 
 def kicad_config_home():
-    return Path(os.environ.get('KICAD_CONFIG_HOME',
-                str(Path(os.environ.get('XDG_CONFIG_HOME', str(Path.home() / '.config'))) / 'kicad')))
+    explicit = os.environ.get('KICAD_CONFIG_HOME', '').strip()
+    if explicit:
+        return Path(explicit).expanduser()
+    if sys.platform == 'darwin':
+        return Path.home() / 'Library' / 'Preferences' / 'kicad'
+    xdg = os.environ.get('XDG_CONFIG_HOME', '').strip()
+    base = Path(xdg).expanduser() if xdg else Path.home() / '.config'
+    return base / 'kicad'
+
+
+def _builtin_kicad_paths():
+    """Locate built-in KiCad 10 installation directories (templates, 3D models, libraries)."""
+    roots = []
+    cli_name = os.environ.get('EXPORT_TOOLKIT_KICAD_CLI', '').strip() or 'kicad-cli'
+    cli = shutil.which(os.path.expanduser(cli_name))
+    if cli:
+        prefix = Path(cli).resolve().parent.parent
+        roots.extend([prefix / 'share' / 'kicad', prefix / 'SharedSupport'])
+    roots.extend([Path('/usr/share/kicad'), Path('/usr/local/share/kicad')])
+    values = {}
+    mapping = (
+        ('template', ('KICAD10_TEMPLATE_DIR', 'KICAD_TEMPLATE_DIR')),
+        (
+            '3dmodels',
+            (
+                'KICAD10_3DMODEL_DIR',
+                'KICAD9_3DMODEL_DIR',
+                'KICAD8_3DMODEL_DIR',
+                'KICAD7_3DMODEL_DIR',
+                'KICAD6_3DMODEL_DIR',
+                'KICAD_3DMODEL_DIR',
+            ),
+        ),
+        ('footprints', ('KICAD10_FOOTPRINT_DIR',)),
+        ('symbols', ('KICAD10_SYMBOL_DIR',)),
+    )
+    for subdir, keys in mapping:
+        for root in roots:
+            candidate = root / subdir
+            if candidate.is_dir():
+                for key in keys:
+                    values.setdefault(key, str(candidate))
+                break
+    xdg_data = os.environ.get('XDG_DATA_HOME', '').strip()
+    data_home = Path(xdg_data).expanduser() if xdg_data else Path.home() / '.local' / 'share'
+    user_templates = data_home / 'kicad' / '10.0' / 'template'
+    if user_templates.is_dir():
+        values['KICAD_USER_TEMPLATE_DIR'] = str(user_templates)
+    return values
 
 
 def path_variables():
     """Read KiCad Configure Paths without writing the user's global settings."""
+    values = _builtin_kicad_paths()
     common = kicad_config_home() / '10.0' / 'kicad_common.json'
-    values = {}
-    if common.exists():
-        values.update(json.loads(common.read_text()).get('environment', {}).get('vars', {}))
+    if common.is_file():
+        try:
+            parsed = json.loads(common.read_text(encoding='utf-8-sig'))
+        except (OSError, ValueError) as exc:
+            raise ExportError(f'Cannot read KiCad settings {common}: {exc}') from exc
+        if isinstance(parsed, dict):
+            env = parsed.get('environment')
+            if isinstance(env, dict):
+                env_vars = env.get('vars')
+                if isinstance(env_vars, dict):
+                    for key, val in env_vars.items():
+                        if val is not None:
+                            values[str(key)] = str(val)
     values.update(os.environ)
     return values
+
+
+_DATE_DELIMITED = re.compile(r'^\s*(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})\s*$')
+_DATE_COMPACT = re.compile(r'^\s*(\d{4})(\d{2})(\d{2})\s*$')
+
+
+def normalize_title_block_date(raw):
+    """Normalize a KiCad title_block date to YYYYMMDD, or '' if empty/placeholder."""
+    if not isinstance(raw, str):
+        return ''
+    match = _DATE_DELIMITED.match(raw) or _DATE_COMPACT.match(raw)
+    if not match:
+        return ''
+    year, month, day = (int(part) for part in match.groups())
+    try:
+        datetime(year, month, day)
+    except ValueError:
+        return ''
+    return f'{year:04d}{month:02d}{day:02d}'
 
 
 @dataclass
@@ -154,6 +239,7 @@ class Project:
     data: dict
     variables: dict
     commit: str
+    pcb_date: str = ''
 
     @classmethod
     def open(cls, project_file, board=None, schematic=None, *, heartbeat=None):
@@ -161,9 +247,11 @@ class Project:
         if file.suffix != '.kicad_pro' or not file.is_file():
             raise ExportError(f'Project file not found: {file}')
         try:
-            data = json.loads(file.read_text(encoding='utf-8'))
-        except json.JSONDecodeError as exc:
+            data = json.loads(file.read_text(encoding='utf-8-sig'))
+        except (OSError, json.JSONDecodeError) as exc:
             raise ExportError(f'Invalid project JSON in {file}: {exc}') from exc
+        if not isinstance(data, dict):
+            raise ExportError(f'Project file must contain a JSON object: {file}')
         board = (Path(board).expanduser() if board else file.with_suffix('.kicad_pcb')).resolve()
         schematic = (Path(schematic).expanduser() if schematic else file.with_suffix('.kicad_sch')).resolve()
         # Native exporters discover settings using the input's directory and
@@ -178,31 +266,51 @@ class Project:
             if not item.is_file():
                 raise ExportError(f'Input file not found: {item}')
         variables = path_variables()
-        variables.update(data.get('text_variables', {}))
+        text_vars = data.get('text_variables')
+        if isinstance(text_vars, dict):
+            for key, val in text_vars.items():
+                if val is not None:
+                    variables[str(key)] = str(val)
         commit = git_commit(file.parent, heartbeat)
         variables.update(KIPRJMOD=str(file.parent), PROJECTNAME=file.stem,
                          VCSHASH=commit or 'no hash', VCSSHORTHASH=commit[:8] or 'no hash')
-        def revision(path):
-            block = next(read_sections(path, 'title_block', heartbeat), [])
-            raw = child(block, 'rev', ['', ''])[1]
+
+        def expand_vars(raw):
             for _ in range(10):
                 expanded = re.sub(r'\$\{([^}]+)\}', lambda m: str(variables.get(m[1], m[0])), raw)
                 if raw == expanded:
                     break
                 raw = expanded
-            if '${' in raw:
-                raise ExportError(f'Unresolved Revision variable in {path}: {raw}')
-            return safe_component(raw, f'Revision in {path.name}')
+            return raw
+
+        def title_block_meta(path):
+            block = next(read_sections(path, 'title_block', heartbeat), [])
+            rev_node = child(block, 'rev', [])
+            raw_rev = expand_vars(rev_node[1] if len(rev_node) > 1 and isinstance(rev_node[1], str) else '')
+            if '${' in raw_rev:
+                raise ExportError(f'Unresolved Revision variable in {path}: {raw_rev}')
+            date_node = child(block, 'date', [])
+            raw_date = expand_vars(date_node[1] if len(date_node) > 1 and isinstance(date_node[1], str) else '')
+            return safe_component(raw_rev, f'Revision in {path.name}'), normalize_title_block_date(raw_date)
+
+        pcb_rev, pcb_date = title_block_meta(board)
+        sch_rev, _ = title_block_meta(schematic)
         return cls(file, board, schematic, safe_component(file.stem, 'Project name'),
-                   revision(board), revision(schematic), data, variables, commit)
+                   pcb_rev, sch_rev, data, variables, commit, pcb_date)
 
     @property
     def release_dir(self):
         return self.file.parent / 'Export' / f'{self.name}-{self.sch_revision}'
 
     def expand_path(self, value, base=None):
+        lookup = dict(self.variables)
+        text_vars = self.data.get('text_variables') if isinstance(self.data, dict) else None
+        if isinstance(text_vars, dict):
+            for key, val in text_vars.items():
+                if val is not None:
+                    lookup[str(key)] = str(val)
         for _ in range(10):
-            expanded = re.sub(r'\$\{([^}]+)\}', lambda m: str(self.variables.get(m[1], m[0])), value)
+            expanded = re.sub(r'\$\{([^}]+)\}', lambda m: str(lookup.get(m[1], m[0])), value)
             if expanded == value:
                 break
             value = expanded
@@ -211,8 +319,9 @@ class Project:
 
     def worksheet(self, kind):
         section = 'pcbnew' if kind == 'pcb' else 'schematic'
-        value = self.data.get(section, {}).get('page_layout_descr_file', '')
-        if not value or value.startswith('kicad-embed://'):
+        section_data = self.data.get(section)
+        value = section_data.get('page_layout_descr_file', '') if isinstance(section_data, dict) else ''
+        if not isinstance(value, str) or not value or value.startswith('kicad-embed://'):
             return None
         path = self.expand_path(value)
         if not path.is_file():

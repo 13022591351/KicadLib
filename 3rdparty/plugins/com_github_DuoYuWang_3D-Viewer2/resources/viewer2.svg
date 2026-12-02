@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <!-- Emerald-teal PCB soldermask (matching Export-Toolkit suite palette) -->
+    <linearGradient id="rigidTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="60%" stop-color="#14965f"/>
+      <stop offset="100%" stop-color="#0d6942"/>
+    </linearGradient>
+    <linearGradient id="rigidBot" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22b573"/>
+      <stop offset="100%" stop-color="#0f6440"/>
+    </linearGradient>
+    <!-- Polyimide (PI) amber cylindrical flex ribbon -->
+    <linearGradient id="flexCyl" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="28%" stop-color="#f59e0b"/>
+      <stop offset="72%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#92400e"/>
+    </linearGradient>
+    <linearGradient id="flexInner" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#78350f"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <!-- ENIG Gold pad gradient -->
+    <linearGradient id="goldPad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <!-- Signature sapphire-blue suite badge -->
+    <linearGradient id="badgeBlue" x1="15%" y1="10%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 1. LOWER RIGID PCB SLAB (clean 3D slab: front X=5..33, Y=44..51.5, depth (+12,-8.5)) -->
+  <polygon points="33,44 45,35.5 45,43 33,51.5" fill="#09422a" stroke="#062c1c" stroke-width="1.5" stroke-linejoin="round"/>
+  <polygon points="5,44 17,35.5 45,35.5 33,44" fill="url(#rigidBot)" stroke="#073b26" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M 5 44 L 33 44 L 33 51.5 L 6.5 51.5 Q 5 51.5 5 50 Z" fill="#0f6440" stroke="#062c1c" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- Gold ENIG pads on lower wing -->
+  <ellipse cx="15.5" cy="40.6" rx="2.9" ry="1.65" fill="url(#goldPad)" stroke="#78350f" stroke-width="0.8"/>
+  <ellipse cx="24.5" cy="40.6" rx="2.9" ry="1.65" fill="url(#goldPad)" stroke="#78350f" stroke-width="0.8"/>
+
+  <!-- 2. CYLINDRICAL POLYIMIDE (PI) FLEX U-BEND RIBBON -->
+  <!-- Inner shaded bend surface -->
+  <path d="M 33 45.2 C 47.5 45.2, 47.5 23.8, 33 23.8 L 45 15.3 C 56.5 17.5, 56.5 37.5, 45 39.5 Z"
+        fill="url(#flexInner)"/>
+  <!-- Outer curved amber PI surface -->
+  <path d="M 33 48.2
+           C 51.5 48.2, 51.5 20.8, 33 20.8
+           L 45 12.3
+           C 63.5 12.3, 63.5 39.7, 45 39.7 Z"
+        fill="url(#flexCyl)" stroke="#78350f" stroke-width="1.6" stroke-linejoin="round"/>
+  <!-- Specular highlight across bend crest -->
+  <path d="M 46.5 32.5 L 57.5 24.5" stroke="#fef9c3" stroke-width="2.4" stroke-linecap="round" opacity="0.62"/>
+  <!-- Curved bright copper traces along flex bridge -->
+  <path d="M 36.8 45.5 C 54.5 45.5, 54.5 18.2, 36.8 18.2"
+        fill="none" stroke="#fef9c3" stroke-width="1.6" stroke-linecap="round" opacity="0.92"/>
+  <path d="M 41.2 42.3 C 58.8 42.3, 58.8 15.2, 41.2 15.2"
+        fill="none" stroke="#fef9c3" stroke-width="1.6" stroke-linecap="round" opacity="0.84"/>
+  <!-- Front edge thickness strip of flex ribbon -->
+  <path d="M 33 48.2 C 51.5 48.2, 51.5 20.8, 33 20.8 L 33 23.8 C 47.5 23.8, 47.5 45.2, 33 45.2 Z"
+        fill="#b45309" stroke="#78350f" stroke-width="1.0" stroke-linejoin="round"/>
+
+  <!-- 3. UPPER RIGID PCB SLAB (with recessed F.Cavity pocket) -->
+  <polygon points="33,17 45,8.5 45,16 33,24.5" fill="#09422a" stroke="#062c1c" stroke-width="1.5" stroke-linejoin="round"/>
+  <polygon points="5,17 17,8.5 45,8.5 33,17" fill="url(#rigidTop)" stroke="#073b26" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M 5 17 L 33 17 L 33 24.5 L 6.5 24.5 Q 5 24.5 5 23 Z" fill="#12754b" stroke="#062c1c" stroke-width="1.5" stroke-linejoin="round"/>
+
+  <!-- Recessed controlled-depth F.Cavity pocket on upper rigid wing -->
+  <polygon points="20.5,14.8 26.8,10.5 39.2,10.5 32.9,14.8"
+           fill="#064e3b" stroke="#a7f3d0" stroke-width="1.1" stroke-linejoin="round"/>
+  <polygon points="22.4,14.8 27.3,11.6 37.8,11.6 32.9,14.8" fill="#15803d"/>
+
+  <!-- Gold ENIG pads on upper wing -->
+  <ellipse cx="14.2" cy="13.8" rx="2.6" ry="1.5" fill="url(#goldPad)" stroke="#78350f" stroke-width="0.75"/>
+  <ellipse cx="19.8" cy="11.2" rx="2.1" ry="1.2" fill="url(#goldPad)" stroke="#78350f" stroke-width="0.7"/>
+
+  <!-- 4. SIGNATURE SAPPHIRE-BLUE "2" SUITE BADGE (matches Export-Toolkit badge!) -->
+  <circle cx="49.5" cy="49.5" r="13.2" fill="#062c1c" opacity="0.34"/>
+  <circle cx="49.5" cy="49.5" r="12.0" fill="url(#badgeBlue)" stroke="#1e3a8a" stroke-width="1.6"/>
+  <path d="M 41.6 44.0 A 10.2 10.2 0 0 1 56.6 43.2" fill="none" stroke="#bae6fd" stroke-width="1.2" stroke-linecap="round" opacity="0.55"/>
+  <!-- Clean geometric vector "2" (zero font dependency, crisp at 24x24) -->
+  <path d="M 45.3 46.2 C 45.3 43.4, 47.4 42.2, 49.6 42.2 C 51.9 42.2, 53.6 43.5, 53.6 45.6 C 53.6 47.6, 52.0 49.0, 49.2 51.0 L 45.2 54.3 L 53.9 54.3"
+        fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,9 +1,8 @@
 """Read-only Git summaries for the project's tracked working files."""
 import json
-import os
 import subprocess
 
-from .native import run_process
+from .process import run_process
 
 
 def log_git_diff(directory, log=print, *, heartbeat=None):
@@ -22,10 +21,20 @@ def log_git_diff(directory, log=print, *, heartbeat=None):
     for row in result.stdout.split(b'\0'):
         if not row:
             continue
-        added, deleted, name = row.split(b'\t', 2)
-        entries.append({'file': os.fsdecode(name),
-                        'added': None if added == b'-' else int(added),
-                        'deleted': None if deleted == b'-' else int(deleted)})
+        parts = row.split(b'\t', 2)
+        if len(parts) != 3:
+            continue
+        added, deleted, name = parts
+        try:
+            added_count = None if added == b'-' else int(added)
+            deleted_count = None if deleted == b'-' else int(deleted)
+        except ValueError:
+            continue
+        entries.append({
+            'file': name.decode('utf-8', errors='replace'),
+            'added': added_count,
+            'deleted': deleted_count,
+        })
     log('Git diff against HEAD (tracked files in this project, staged and unstaged):')
     if not entries:
         log('No tracked file changes.')

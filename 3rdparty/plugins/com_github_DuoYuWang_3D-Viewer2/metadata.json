@@ -1,0 +1,27 @@
+{
+    "$schema": "https://go.kicad.org/pcm/schemas/v1",
+    "name": "3D-Viewer2",
+    "description": "Interactive 3D Rigid-Flex, Controlled-Depth Cavity & Mechanical Assembly Viewer and native B-Rep STEP AP214 exporter for KiCad.",
+    "description_full": "3D-Viewer2: KiCad Rigid-Flex, Controlled-Depth Cavity, Stiffener & Mechanical Assembly 3D Viewer and STEP AP214 Exporter.\n\nFeatures:\n- KiCad-native F.*/B.* fabrication layers (F.Cavity, B.Cavity, F.Stiffener, B.Stiffener) + Flex.Fold with direct factory Gerber output and customizable Layer Mapping dialog\n- Pure JSON depth/bend/stiffener/external-model configuration in viewer2-config.json (keyed by KiCad shape UUID)\n- Interactive sidebar cross-probing: click any bend zone, cavity, or stiffener card in the Viewer sidebar to highlight it in 3D and select & focus it directly in KiCad PCB Editor\n- Continuous multi-fold & trapezoid bend support with SolidWorks-style screen-space trackball orbit and dynamic BVH pivot\n- SolidWorks-style 3D CAD measurement (Point/Edge/Face/Axis) and interactive section clipping plane\n- Instant UI popup with non-blocking async 60 FPS GPU VBO 3D preview, DNP/Unspecified model toggles & real-color component STEP models\n- Isolated WYSIWYG native B-Rep STEP AP214 assembly export with Sheet or Drill & Place origin (GUI + CLI, safe in KiCad 10 and integrable with Export-Toolkit)",
+    "identifier": "com.github.DuoYuWang.3D-Viewer2",
+    "type": "plugin",
+    "author": {
+        "name": "DuoYuWang",
+        "contact": {
+            "email": "thirteenking.wang@gmail.com",
+            "web": "https://github.com/DuoYuWang"
+        }
+    },
+    "license": "MIT",
+    "resources": {
+        "homepage": "https://github.com/DuoYuWang/3D-Viewer2"
+    },
+    "versions": [
+        {
+            "version": "2.0.0",
+            "status": "stable",
+            "kicad_version": "8.0",
+            "kicad_version_max": "10.99"
+        }
+    ]
+}

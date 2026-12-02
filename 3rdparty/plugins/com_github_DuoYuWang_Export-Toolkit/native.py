@@ -1,85 +1,59 @@
 """Native KiCad exporters, with small KiCad 10 capability checks."""
 import json
-import codecs
 import os
 import re
-import selectors
-import signal
 import shutil
+import stat
 import subprocess
-import time
 from pathlib import Path
 
-from .project import kicad_config_home
 from .errors import ExportError
+from .fs_utils import require_file, safe_rmtree
+from .process import run_process
+from .project import kicad_config_home
 from .worksheets import VCS_ALIASES
 
+_VALUE_FLAGS = frozenset({
+    '--output', '--define-var', '--layers', '--common-layers', '--drawing-sheet',
+    '--min-distance', '--drill-shape-opt', '--side', '--format', '--units',
+    '--scale', '--theme',
+})
 
-def run_process(args, *, heartbeat=None, on_output=None, on_status=None, **kwargs):
-    """Drain both pipes while yielding to GUI cancellation and enforcing limits."""
-    kwargs.pop('capture_output', None)
-    timeout = kwargs.pop('timeout', None)
-    text_mode = kwargs.pop('text', False)
-    encoding = kwargs.pop('encoding', 'utf-8')
-    errors = kwargs.pop('errors', 'replace')
-    started = time.monotonic()
-    last_output = started
-    next_status = started + 30
-    captured = {'stdout': [], 'stderr': []}
-    decoders = {name: codecs.getincrementaldecoder(encoding)(errors=errors) for name in captured}
-    with subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                          start_new_session=True, **kwargs) as process:
-        selector = selectors.DefaultSelector()
+
+def _copy_kicad_config(source, destination):
+    """Copy readable regular files from live KiCad settings, skipping sockets/dangling links."""
+    destination.mkdir(parents=True, exist_ok=True)
+    visited = set()
+
+    def copy_dir(src_dir, dst_dir):
         try:
-            for name in captured:
-                pipe = getattr(process, name)
-                os.set_blocking(pipe.fileno(), False)
-                selector.register(pipe, selectors.EVENT_READ, name)
-            while selector.get_map() or process.poll() is None:
-                if heartbeat:
-                    heartbeat()
-                now = time.monotonic()
-                if timeout is not None and now - started >= timeout:
-                    raise subprocess.TimeoutExpired(args, timeout,
-                                                    b''.join(captured['stdout']), b''.join(captured['stderr']))
-                for key, _ in selector.select(timeout=0.1):
-                    data = os.read(key.fileobj.fileno(), 65536)
-                    if not data:
-                        selector.unregister(key.fileobj)
-                        key.fileobj.close()
-                        decoded = decoders[key.data].decode(b'', final=True)
-                    else:
-                        captured[key.data].append(data)
-                        decoded = decoders[key.data].decode(data)
-                        last_output = time.monotonic()
-                    if decoded and on_output:
-                        on_output(decoded)
-                if on_status and now >= next_status:
-                    on_status(now - started, now - last_output)
-                    next_status = now + 30
-            values = [b''.join(captured[name]) for name in ('stdout', 'stderr')]
-            if text_mode:
-                values = [value.decode(encoding, errors=errors) for value in values]
-            return subprocess.CompletedProcess(args, process.wait(), *values)
-        except BaseException:
-            # Terminate descendants too, so cancellation cannot leave an orphan
-            # native exporter writing into a workspace that is being removed.
+            st = src_dir.stat()
+        except OSError:
+            return
+        dir_id = (st.st_dev, st.st_ino)
+        if dir_id in visited:
+            return
+        visited.add(dir_id)
+        try:
+            entries = list(src_dir.iterdir())
+        except OSError:
+            return
+        for entry in entries:
             try:
-                os.killpg(process.pid, signal.SIGTERM)
-            except ProcessLookupError:
-                pass
-            try:
-                process.wait(timeout=2)
-            except subprocess.TimeoutExpired:
-                pass
-            try:
-                os.killpg(process.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            process.wait()
-            raise
-        finally:
-            selector.close()
+                st = entry.stat()  # Follow symlinks so CLI never writes back to user settings.
+            except OSError:
+                continue  # Ignore dangling symlinks or transient files disappearing mid-copy.
+            target = dst_dir / entry.name
+            if stat.S_ISDIR(st.st_mode):
+                target.mkdir(exist_ok=True)
+                copy_dir(entry, target)
+            elif stat.S_ISREG(st.st_mode):
+                try:
+                    shutil.copyfile(entry, target)
+                except OSError:
+                    continue
+
+    copy_dir(source, destination)
 
 
 def english_environment(directory):
@@ -88,15 +62,24 @@ def english_environment(directory):
     source = kicad_config_home() / '10.0'
     destination = directory / '10.0'
     if source.is_dir():
-        # Preserve path variables, library tables, color themes and plot settings.
-        # Copy symlink targets too, so the CLI cannot write back to user settings.
-        shutil.copytree(source, destination)
+        _copy_kicad_config(source, destination)
     else:
-        destination.mkdir(parents=True)
+        destination.mkdir(parents=True, exist_ok=True)
     common = destination / 'kicad_common.json'
-    settings = json.loads(common.read_text(encoding='utf-8')) if common.exists() else {}
+    settings = {}
+    if common.is_file():
+        try:
+            parsed = json.loads(common.read_text(encoding='utf-8-sig'))
+            if isinstance(parsed, dict):
+                settings = parsed
+        except (OSError, ValueError):
+            settings = {}
+    system = settings.get('system')
+    if not isinstance(system, dict):
+        system = {}
+        settings['system'] = system
     # KiCad's saved language takes precedence over LANG/LC_ALL.
-    settings.setdefault('system', {})['language'] = 'English'
+    system['language'] = 'English'
     common.write_text(json.dumps(settings, indent=2) + '\n', encoding='utf-8')
     return {'KICAD_CONFIG_HOME': str(directory), 'LANGUAGE': 'en'}
 
@@ -119,33 +102,57 @@ class Native:
         executable = [self.executable]
         # Ask libc-based native messages to flush promptly; absence of stdbuf
         # must not prevent export. Internal KiCad silent stages remain silent.
-        if kwargs.get('on_output') and shutil.which('stdbuf'):
-            executable = [shutil.which('stdbuf'), '-oL', '-eL', self.executable]
+        if kwargs.get('on_output'):
+            stdbuf = shutil.which('stdbuf')
+            if stdbuf:
+                executable = [stdbuf, '-oL', '-eL', self.executable]
         try:
             return run_process([*executable, *command, *map(str, args)], heartbeat=self.heartbeat,
                                env=self.env, text=True, capture_output=True, **kwargs)
         except (OSError, subprocess.TimeoutExpired) as exc:
             raise ExportError(f'Cannot run KiCad {" ".join(command)}: {exc}') from exc
 
-    def run(self, command, args, cwd=None):
+    def _help_flags(self, command):
         key = tuple(command)
         if key not in self._help:
             help_result = self._invoke(command, ['--help'], timeout=30)
             help_text = help_result.stdout + help_result.stderr
             if help_result.returncode:
                 raise ExportError(f'Cannot read KiCad {" ".join(command)} options:\n{help_text}')
-            self._help[key] = help_text
+            self._help[key] = set(re.findall(r'--[A-Za-z0-9][A-Za-z0-9-]*', help_text))
+        return self._help[key]
+
+    def supports(self, command, flag):
+        return flag in self._help_flags(command)
+
+    def run(self, command, args, cwd=None):
+        key = tuple(command)
+        supported = self._help_flags(command)
+        skip_next = False
         for arg in args:
-            if str(arg).startswith('--') and str(arg) not in self._help[key]:
-                raise ExportError(f'This KiCad build lacks {" ".join(command)} {arg}. '
-                                   'Please use a KiCad 10 build that provides this native option.')
+            if skip_next:
+                skip_next = False
+                continue
+            text = str(arg)
+            if isinstance(arg, str) and text.startswith('--'):
+                flag = text.split('=', 1)[0]
+                if flag not in supported:
+                    raise ExportError(
+                        f'This KiCad build lacks {" ".join(command)} {flag}. '
+                        'Please use a KiCad 10 build that provides this native option.')
+                if flag in _VALUE_FLAGS and '=' not in text:
+                    skip_next = True
         self.log('KiCad: ' + ' '.join(command))
+
         def output_chunk(message):
-            if message.rstrip('\r\n'):
-                self.log(message.rstrip('\r\n'))
+            for line in message.splitlines():
+                if line.rstrip():
+                    self.log(line.rstrip())
+
         def status(elapsed, silent):
             self.log(f'Running {" ".join(command)}: {elapsed:.0f}s elapsed; '
                      f'{max(0, silent):.0f}s without native output.')
+
         timeout = self.step_timeout if key == ('pcb', 'export', 'step') else None
         result = self._invoke(command, args, cwd=cwd, timeout=timeout,
                               on_output=output_chunk, on_status=status)
@@ -155,11 +162,18 @@ class Native:
         return output
 
     def definitions(self):
-        args = ['--define-var', f'PROJECTNAME={self.project.variables["PROJECTNAME"]}']
+        args = []
+        # KiCad 10 CLI rejects --define-var values containing '=' with exit code 1.
+        # When PROJECTNAME contains '=', it is substituted into the staged worksheet instead.
+        project_name = self.project.variables.get('PROJECTNAME', '')
+        if '=' not in project_name:
+            args += ['--define-var', f'PROJECTNAME={project_name}']
         # Native VCSHASH/VCSSHORTHASH take precedence over --define-var in
         # KiCad 10. Export worksheets use ordinary variables instead.
         for builtin, alias in VCS_ALIASES.items():
-            args += ['--define-var', f'{alias}={self.project.variables[builtin]}']
+            value = self.project.variables[builtin]
+            if '=' not in value:
+                args += ['--define-var', f'{alias}={value}']
         return args
 
     def pdf(self, board, destination, layers, *, worksheet=None,
@@ -169,7 +183,9 @@ class Native:
                 '--black-and-white', '--drill-shape-opt', '2',
                 '--crossout-DNP-footprints-on-fab-layers']
         common = ['Edge.Cuts'] if common_layers is None else common_layers
-        args += ['--common-layers', ','.join(common), '--include-border-title', '--scale', '1']
+        if common:
+            args += ['--common-layers', ','.join(common)]
+        args += ['--include-border-title', '--scale', '1']
         if worksheet:
             args += ['--drawing-sheet', worksheet]
         self.run(['pcb', 'export', 'pdf'], [*args, *self.definitions(), board])
@@ -182,15 +198,9 @@ class Native:
                 raise ExportError(f'Expected one native PDF in {destination}; got {len(files)}')
             moved = destination.with_name(destination.name + '.native')
             files[0].rename(moved)
-            destination.rmdir()
+            safe_rmtree(destination)
             moved.rename(destination)
         require_file(destination)
-
-
-def require_file(path):
-    path = Path(path)
-    if not path.is_file() or not path.stat().st_size:
-        raise ExportError(f'KiCad did not produce a non-empty output: {path}')
 
 
 def pdf_merge_tool():
@@ -201,30 +211,37 @@ def pdf_merge_tool():
     return executable
 
 
-def pdf_info(path):
-    """Read the native page count and physical size without parsing PDF ourselves."""
+def pdf_info(path, *, kind='PCB PDF', heartbeat=None):
+    """Validate physical page dimensions and return the native PDF page count."""
     try:
-        result = subprocess.run(['pdfinfo', str(path)], text=True, capture_output=True,
-                                env={**os.environ, 'LC_ALL': 'C'}, timeout=30)
+        result = run_process(['pdfinfo', str(path)], heartbeat=heartbeat, text=True,
+                             env={**os.environ, 'LC_ALL': 'C'}, timeout=30)
     except (OSError, subprocess.TimeoutExpired) as exc:
-        raise ExportError(f'Cannot inspect PCB PDF: {exc}') from exc
+        raise ExportError(f'Cannot inspect {kind}: {exc}') from exc
     pages = re.search(r'^Pages:\s+(\d+)', result.stdout, re.MULTILINE)
     size = re.search(r'^Page size:\s+([\d.]+) x ([\d.]+) pts', result.stdout, re.MULTILINE)
     if result.returncode or not pages or not size:
-        raise ExportError(f'Cannot read PCB PDF page count/size: {result.stdout}\n{result.stderr}')
-    return int(pages[1]), tuple(float(value) * 25.4 / 72 for value in size.groups())
+        raise ExportError(f'Cannot read {kind} page count/size: {result.stdout}\n{result.stderr}')
+    return int(pages[1])
 
 
-def merge_pdfs(sources, destination, *, heartbeat=None):
+def merge_pdfs(sources, destination, *, kind='PCB PDF', heartbeat=None):
+    sources = list(sources)
+    if not sources:
+        raise ExportError(f'Cannot assemble {kind} from an empty source list.')
     for path in sources:
         require_file(path)
+    if len(sources) == 1:
+        shutil.copyfile(sources[0], destination)
+        require_file(destination)
+        return
     try:
         result = run_process([pdf_merge_tool(), *map(str, sources), str(destination)],
-                             heartbeat=heartbeat, text=True, capture_output=True)
-    except OSError as exc:
-        raise ExportError(f'Cannot assemble PCB PDF: {exc}') from exc
+                             heartbeat=heartbeat, text=True, capture_output=True, timeout=120)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise ExportError(f'Cannot assemble {kind}: {exc}') from exc
     if result.returncode:
-        raise ExportError(f'PDF assembly failed ({result.returncode}):\n'
+        raise ExportError(f'{kind} assembly failed ({result.returncode}):\n'
                           f'{result.stdout}\n{result.stderr}')
     require_file(destination)
 
@@ -234,8 +251,16 @@ def archive(sevenzip, source, destination, log=print, *, heartbeat=None):
         raise ExportError(f'Cannot archive empty directory: {source}')
     for args in ([sevenzip, 'a', '-t7z', '-mx=5', '-y', str(destination), '.'],
                  [sevenzip, 't', str(destination)]):
-        result = run_process(args, heartbeat=heartbeat, cwd=source, text=True, capture_output=True)
+        try:
+            result = run_process(args, heartbeat=heartbeat, cwd=source,
+                                 text=True, capture_output=True, timeout=600)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise ExportError(f'Cannot run 7z: {exc}') from exc
         if result.returncode:
             raise ExportError(f'7z failed ({result.returncode}):\n{result.stdout}\n{result.stderr}')
     require_file(destination)
     log(f'Archive verified: {Path(destination).name}')
+
+
+__all__ = ['Native', 'archive', 'english_environment', 'merge_pdfs',
+           'pdf_info', 'pdf_merge_tool', 'require_file', 'run_process']
